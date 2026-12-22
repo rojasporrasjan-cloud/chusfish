@@ -1449,6 +1449,123 @@
       .invoice-preview-wrap { max-height: 60vh; padding: 1rem 0.5rem; }
     }
 
+    /* El pie se queda pegado abajo. En pantalla angosta la factura entera va
+       ARRIBA del boton, asi que "Enviar al cliente" caia a dos pantallas de
+       scroll — y Jesus factura desde el telefono. Mismo arreglo que el total
+       del formulario de pedido. */
+    #invoice-modal .modal-footer {
+      position: sticky; bottom: 0; z-index: 3;
+      flex-wrap: wrap;                      /* entre 480 y 640px se salian */
+      background: var(--deep);
+      box-shadow: 0 -14px 24px rgba(6,14,28,0.92);
+    }
+    @media (max-width: 760px) {
+      #invoice-modal .modal-footer { padding: 0.9rem 1rem; gap: 0.5rem; }
+      #invoice-modal .modal-footer .btn-cancel,
+      #invoice-modal .modal-footer .btn-save { flex: 1 1 auto; white-space: nowrap; }
+      #invoice-modal #inv-share-btn { flex: 1 0 100%; order: 2; padding: 0.85rem; }
+    }
+    /* En el telefono la regla general apila los cuatro botones a lo alto:
+       pegados abajo se comian un tercio de la pantalla. Van los tres
+       chicos en una fila y el de enviar entero debajo, que es donde cae
+       el pulgar. */
+    @media (max-width: 480px) {
+      #invoice-modal .modal-footer {
+        flex-direction: row; flex-wrap: wrap; gap: 0.45rem;
+        padding: 0.7rem 0.8rem calc(0.7rem + env(safe-area-inset-bottom));
+      }
+      #invoice-modal .modal-footer .btn-cancel {
+        flex: 1 1 0; width: auto; min-width: 0; padding: 0.55rem 0.25rem;
+        font-size: 0.56rem; letter-spacing: 0.05em; border-radius: 10px;
+        /* el nowrap de la regla de arriba sacaba "Descargar imagen"
+           fuera de su propio boton */
+        white-space: normal; line-height: 1.25;
+      }
+      #invoice-modal #inv-share-btn {
+        flex: 1 0 100%; width: 100%; order: 2; padding: 0.9rem; font-size: 0.72rem;
+      }
+    }
+
+    /* ═══ EL PANEL DESDE EL TELEFONO ══════════════════════════════
+       Jesus no factura desde una compu: lo hace desde el telefono, de pie
+       y con una mano. Todo lo de aqui abajo sale de medir el panel a
+       375x812 (iPhone 12) y no cambia nada en pantalla grande. */
+
+    /* El cuadro de cada modal scrollea por dentro, asi que en un
+       formulario largo el boton de guardar se va al fondo del scroll. En
+       el modal de producto "Guardar Producto" caia en el pixel 1074 de
+       una pantalla de 812: habia que bajar 328px para encontrarlo.
+       Mismo arreglo que ya lleva la factura, ahora para todos. */
+    .modal-box > .modal-footer {
+      position: sticky; bottom: 0; z-index: 3;
+      background: var(--deep);
+      border-radius: 0 0 17px 17px;
+      box-shadow: 0 -14px 24px rgba(6,14,28,0.92);
+    }
+    @media (max-width: 760px) {
+      /* en el telefono el cuadro es una hoja pegada abajo: sin esquinas */
+      .modal-box > .modal-footer { border-radius: 0; }
+      .modal-box > .modal-footer .btn-save { min-height: 44px; }
+      /* "Ctrl+S guardar - Esc cerrar" no sirve en un telefono y se comia
+         una linea entera del pie, justo donde va el boton de guardar */
+      .modal-footer .shortcut-hint { display: none; }
+    }
+
+    /* Los botones que mas toca median 25-30px de alto: Editar y Eliminar
+       de Productos (30px), las flechas y la X de Categorias (25px), y los
+       de cada pedido (28px). Apple pide 44px y Android 48dp; con 28 el
+       dedo tapa el boton de al lado, y a veces el de al lado borra. */
+    @media (max-width: 760px) {
+      .order-act-btn, .orders-filter-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 40px; padding-top: 0; padding-bottom: 0;
+      }
+      /* con los botones mas altos la fila de filtros ocupaba 3 renglones
+         y empujaba el primer pedido fuera de pantalla */
+      .orders-controls { gap: 0.45rem; margin-bottom: 0.8rem; }
+      .orders-filter-btn { padding-left: 0.8rem; padding-right: 0.8rem; font-size: 0.64rem; }
+      .act-btn     { width: 40px; height: 40px; }
+      .act-btn svg { width: 16px; height: 16px; }
+      .cat-card-acts { gap: 0.5rem; }
+      .cat-card-acts button {
+        min-width: 40px; min-height: 40px; font-size: 1rem;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      /* Los de guardar y los de accion de Configuracion, Categorias,
+         Premios y Cupones: 29-35px. Y los de "Productos destacados"
+         median 17px, con la X de quitar pegada a las flechas. */
+      .config-save-btn, .export-btn, .cimg-btn, .cimg-from-catalog {
+        min-height: 44px;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .feat-act {
+        min-width: 40px; min-height: 40px;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+    }
+
+    /* Configuracion son 8 paneles: 5239px de alto, 6.5 pantallas de
+       telefono para llegar al ultimo. Jesus entra casi siempre a uno
+       solo. En el telefono van plegados y se abre el que haga falta,
+       igual que la guia rapida del dashboard. */
+    @media (max-width: 760px) {
+      #view-configuracion .config-panel { padding: 0.9rem 1.1rem; }
+      /* plegado tiene que caber: los 8 titulos juntos son el indice */
+      #view-configuracion .config-panel.plegado { padding: 0.55rem 1.1rem; }
+      #view-configuracion .config-panel-title {
+        cursor: pointer; user-select: none; position: relative;
+        padding: 0.45rem 1.7rem 0.45rem 0; line-height: 1.45;
+      }
+      #view-configuracion .config-panel-title::after {
+        content: '\25BE'; position: absolute; right: 0.1rem; top: 0.5rem;
+        color: var(--gold); font-size: 0.95rem; transition: transform 0.25s;
+      }
+      /* !important porque el panel arma varios hijos con style="display:flex"
+         desde el JS, y un estilo en linea le gana a la clase */
+      #view-configuracion .config-panel.plegado > *:not(.config-panel-title) { display: none !important; }
+      #view-configuracion .config-panel.plegado .config-panel-title { margin-bottom: 0; }
+      #view-configuracion .config-panel.plegado .config-panel-title::after { transform: rotate(-90deg); }
+    }
     /* Ficha del cliente */
     .cli-ficha-ov{position:fixed;inset:0;z-index:1200;background:rgba(3,8,16,.82);
       backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
@@ -2929,7 +3046,7 @@
         <div class="invoice-editor-title">Ajuste final</div>
         <div class="invoice-editor-sub">
           Corregí el peso y el precio real de cada producto.
-          La factura se actualiza al instante.
+          La factura se actualiza al instante. <b>Enviar al cliente</b> ya la guarda.
         </div>
 
         <div class="invoice-row" id="inv-number-row">
@@ -3043,7 +3160,7 @@
       <button class="btn-cancel" onclick="closeInvoice()">Cerrar</button>
       <button class="btn-cancel" id="inv-save-btn" onclick="saveInvoiceData()">Guardar ajustes</button>
       <button class="btn-cancel" id="inv-png-btn" onclick="downloadInvoicePNG()">Descargar imagen</button>
-      <button class="btn-save" id="inv-share-btn" onclick="shareInvoicePNG()">📲 Enviar por WhatsApp</button>
+      <button class="btn-save" id="inv-share-btn" onclick="enviarFacturaAlCliente()">📲 Enviar al cliente</button>
       <a class="btn-save" id="inv-wa-link" target="_blank" rel="noopener" style="display:none;text-decoration:none">Abrir chat ↗</a>
     </div>
   </div>
@@ -4716,6 +4833,37 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveProductModal(); }
 });
 
+/* Los paneles de Configuracion, plegados en el telefono. Se abre uno a la
+   vez y se recuerda cual: casi siempre es el mismo (el banner de cierre).
+   En la compu la clase queda puesta pero el CSS no la mira, asi que se
+   siguen viendo los ocho de corrido. */
+(function plegarConfiguracion() {
+  const vista = document.getElementById('view-configuracion');
+  if (!vista) return;
+  const paneles = Array.from(vista.querySelectorAll('.config-panel'));
+  const guardado = localStorage.getItem('chusfish_cfg_abierto');
+  const abierto  = guardado === null ? '0' : guardado;
+
+  paneles.forEach(function (panel, idx) {
+    const titulo = panel.querySelector('.config-panel-title');
+    if (!titulo) return;
+    const clave = String(idx);
+    if (clave !== abierto) panel.classList.add('plegado');
+
+    titulo.addEventListener('click', function () {
+      // En pantalla grande el titulo no es un boton: no hay nada que plegar.
+      if (!window.matchMedia('(max-width: 760px)').matches) return;
+      if (panel.classList.contains('plegado')) {
+        paneles.forEach(function (o) { o.classList.add('plegado'); });
+        panel.classList.remove('plegado');
+        localStorage.setItem('chusfish_cfg_abierto', clave);
+      } else {
+        panel.classList.add('plegado');
+        localStorage.setItem('chusfish_cfg_abierto', '-1');
+      }
+    });
+  });
+})();
 // Guía rápida toggle
 function toggleGuide() {
   const body = document.getElementById('guide-body');
@@ -5058,65 +5206,8 @@ function renderOrders() {
     const payment = o.customer?.payment || o.payment || '';
     const deliveryHtml = fecha ? `<span class="order-delivery">📅 ${esc(fecha)}</span>` : '';
     const zoneHtml = zone ? `· 📍 ${esc(zone)}` : '';
-    /* waPhone SIEMPRE devuelve '506' + los digitos, asi que un pedido sin
-       telefono daba 'https://wa.me/506': un chat con un numero invalido.
-       Se mira si hay digitos, no el resultado. */
-    const cleanPhone = waPhone(phone);
-    const hayTel = String(phone || '').replace(/[^0-9]/g, '') !== '';
-    const waBase = hayTel ? 'https://wa.me/' + cleanPhone : 'https://web.whatsapp.com/';
-    const waDirectLink = waBase;
-
     const deliveryFee = parseFloat(o.deliveryFee) || 0;
     const deliveryFeeHtml = deliveryFee > 0 ? `<div class="order-client-meta" style="margin-top:2px;color:var(--gold)">🛵 Envío: ₡${Math.round(deliveryFee).toLocaleString()}</div>` : '';
-
-    // WA message for confirmation
-    const itemsList = (o.items || []).map(i => `• ${i.qty} ${i.unit||''} de ${i.name}`).join('\n');
-    const confirmMsg = `Hola ${name}! 🐟 Tu pedido en *Chus's Fish* ha sido *confirmado*.\n\n📦 *Tu pedido:*\n${itemsList}\n\n${fecha ? '📅 Fecha de entrega: ' + fecha + '\n' : ''}${orderTotal > 0 ? '💰 Total de referencia: ₡' + Math.round(orderTotal).toLocaleString() + '\n' : ''}\n👉 Le enviaremos el informe final de su pedido en cuanto se prepare, en cuanto a peso y monto.\n¡Gracias por tu preferencia! 🦐`;
-    const waConfirmLink = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(confirmMsg)}`;
-
-    // WA message for full invoice
-    const emojiFish = '\u{1F41F}';
-    const emojiDoc = '\u{1F9FE}';
-    const emojiUser = '\u{1F464}';
-    const emojiPhone = '\u{1F4DE}';
-    const emojiHome = '\u{1F3E0}';
-    const emojiCalendar = '\u{1F4C5}';
-    const emojiCard = '\u{1F4B3}';
-    const emojiBox = '\u{1F4E6}';
-    const emojiMoney = '\u{1F4B0}';
-    const emojiScooter = '\u{1F6F5}';
-    const emojiWave = '\u{1F30A}';
-
-    const itemsListForInvoice = (o.items || []).map(i => {
-      const priceVal = i.price ? Math.round(i.price * (parseFloat(i.qty)||1)) : 0;
-      const priceText = priceVal > 0 ? ` ── ₡${priceVal.toLocaleString()}` : '';
-      return `• ${i.qty} ${i.unit||''} de ${i.name}${priceText}`;
-    }).join('\n');
-    const itemsSubtotal = (o.items || []).reduce((sum, i) => sum + (parseFloat(i.price) || 0) * (parseFloat(i.qty) || 1), 0);
-    const subtotalText = deliveryFee > 0 ? `Subtotal: ₡${Math.round(itemsSubtotal).toLocaleString()}\n` : '';
-    const shippingText = deliveryFee > 0 ? `${emojiScooter} Envío (${zone}): ₡${Math.round(deliveryFee).toLocaleString()}\n` : '';
-    const invoiceMsg = `━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
-      `       *Chus's Fish* ${emojiFish}\n` +
-      `   "Frescura que habla sola"\n` +
-      `━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
-      `${emojiDoc} *DETALLE DE COMPRA*\n` +
-      `━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
-      `${emojiUser} *Cliente:* ${name}\n` +
-      `${emojiPhone} *Teléfono:* ${phone || '—'}\n` +
-      `${emojiHome} *Dirección:* ${address || '—'}\n` +
-      `${emojiCalendar} *Entrega:* ${fecha || '—'}\n` +
-      `${emojiCard} *Pago:* ${payment || '—'}\n` +
-      `━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
-      `${emojiBox} *Detalle del pedido:*\n${itemsListForInvoice}\n` +
-      `━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
-      subtotalText +
-      shippingText +
-      `${emojiMoney} *Total a pagar:* *₡${Math.round(orderTotal).toLocaleString()}*\n` +
-      `━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
-      `¡Muchas gracias por su preferencia! ${emojiWave}${emojiFish}`;
-    const waInvoiceLink = hayTel
-      ? waBase + '?text=' + encodeURIComponent(invoiceMsg)
-      : waBase;
 
     // Lo primero de la fila: cuanto va a ganar el cliente. Va antes que
     // los botones porque es informacion para decidir, no una accion.
@@ -6335,6 +6426,138 @@ async function shareInvoicePNG() {
   }
 }
 
+/* ═══ ENVIAR LA FACTURA AL CLIENTE ═══════════════════════════
+   Un solo boton. Antes habia que elegir WhatsApp en el menu de compartir
+   y ahi BUSCAR el contacto a mano, pedido por pedido: el Web Share API no
+   deja decir a que chat va, y wa.me no acepta adjuntos. Por eso la factura
+   ya no viaja como archivo: se sube, y lo que viaja es el enlace dentro de
+   un mensaje ya escrito en el chat de ESE cliente. Jesus solo toca enviar.
+
+   El orden importa y no se puede invertir: guardar, subir y anotar la URL
+   ANTES de abrir WhatsApp. Al saltar a wa.me el celular congela la pagina
+   y una escritura a medias se muere — ya mordio tres veces en este
+   proyecto (ver herramientas/probar-datos-en-perfil.js). */
+
+/* Sin la transformacion w_900 de uploadToCloudinary(): la factura se LEE,
+   y a 900px de ancho los montos quedan borrosos en el celular.
+   Tampoco se manda nombre de archivo: Cloudinary le pone un id al azar y
+   asi la direccion no lleva escrito el nombre del cliente. */
+async function subirFacturaACloudinary(blob) {
+  const fd = new FormData();
+  fd.append('file', blob);
+  fd.append('upload_preset', CLD_PRESET);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLD_CLOUD}/image/upload`, {
+    method: 'POST', body: fd,
+  });
+  if (!res.ok) throw new Error('Cloudinary respondio ' + res.status);
+  const data = await res.json();
+  if (!data.secure_url) throw new Error('Cloudinary no devolvio la direccion');
+  return data.secure_url.replace('/upload/', '/upload/f_auto,q_auto/');
+}
+
+/* El mismo desglose que el documento, pero en texto: en el chat se lee sin
+   abrir nada, y el enlace queda para quien quiera el comprobante entero.
+   Sale de invoiceState, no del pedido: son los numeros YA ajustados por
+   peso real, que es lo que se le cobra. */
+/* El numero puede traer la palabra adentro ("Factura 000001", que es como
+   lo configura Jesus) o no ("CF-5001"). Sin esto el mensaje decia
+   "Factura *Factura 000001*". */
+function invRefTexto() {
+  const n = String((invoiceState && invoiceState.number) || '').trim();
+  return /factura/i.test(n) ? n : 'Factura ' + n;
+}
+
+function mensajeFacturaWA(urlFactura) {
+  const t = calcInvoiceTotals();
+  const c = invoiceState.client;
+  const nombre = (c.name || '').trim().split(/\s+/)[0];
+  const lineas = t.lines.map(function (l) {
+    const u = invUnitLabel(l.unit);
+    return '\u2022 ' + invQty(l.qty) + (u ? ' ' + u : '') + ' de ' + l.name +
+           ' \u2500\u2500 ' + invCRC(l.lineTotal);
+  }).join('\n');
+
+  let m = '*Chus\'s Fish* \u{1F41F}\n' +
+          '*' + invRefTexto() + '*\n\n' +
+          (nombre ? 'Hola ' + nombre + '! ' : '') +
+          'Ac\u00e1 va el detalle de tu pedido:\n\n' + lineas + '\n\n';
+  if (t.delivery > 0 || t.discount > 0) m += 'Subtotal: ' + invCRC(t.subtotal) + '\n';
+  if (t.delivery > 0) {
+    m += '\u{1F6F5} Env\u00edo' + (c.zone ? ' (' + c.zone + ')' : '') + ': ' + invCRC(t.delivery) + '\n';
+  }
+  if (t.discount > 0) m += '\u{1F3F7}\u{FE0F} Descuento: -' + invCRC(t.discount) + '\n';
+  m += '\u{1F4B0} *Total a pagar: ' + invCRC(t.total) + '*\n';
+  if (invoiceState.note) m += '\n' + invoiceState.note + '\n';
+  if (urlFactura) m += '\n\u{1F9FE} Tu factura: ' + urlFactura + '\n';
+  /* La misma promesa que trae el documento abajo: si una dice el numero de
+     referencia y la otra no, la que manda es la que el cliente lee primero. */
+  m += '\nAl pagar por *SINPE M\u00f3vil* o transferencia, pon\u00e9 de referencia: *' +
+       invoiceState.number + '*\n' +
+       '\u00a1Gracias por tu preferencia! \u{1F980}';
+  return m;
+}
+
+async function enviarFacturaAlCliente() {
+  if (!invoiceState) return;
+  const btn = document.getElementById('inv-share-btn');
+  syncInvoiceFromInputs();
+
+  /* Sin telefono no hay chat al que ir. Queda el camino viejo: el menu de
+     compartir, donde el contacto se elige a mano. */
+  const digitos = String(invoiceState.client.phone || '').replace(/\D/g, '');
+  if (!digitos) {
+    toast('Este pedido no tiene tel\u00e9fono: agregalo con "Editar" y el env\u00edo sale directo');
+    return shareInvoicePNG();
+  }
+
+  const label = btn.textContent;
+  btn.disabled = true;
+  try {
+    /* Facturar y enviar es el mismo acto: el cliente no puede recibir un
+       total que no quedo registrado. saveInvoiceData() aparta el numero,
+       guarda, confirma el pedido, acredita puntos y marca el cupon. */
+    btn.textContent = 'Guardando...';
+    const guardo = await saveInvoiceData();
+    if (guardo === false) return;          // el toast del error ya salio
+
+    btn.textContent = 'Preparando...';
+    const canvas = await renderInvoiceCanvas();
+    const blob = await invCanvasToBlob(canvas);
+    if (!blob) throw new Error('no se pudo generar la imagen');
+
+    let url = '';
+    try {
+      btn.textContent = 'Subiendo...';
+      url = await subirFacturaACloudinary(blob);
+      await ORDERS_REF.doc(invoiceState.orderId).update({ 'invoice.imageUrl': url });
+      const o = orders.find(x => x.id === invoiceState.orderId);
+      if (o) o.invoice = Object.assign({}, o.invoice, { imageUrl: url });
+    } catch (e) {
+      /* Que no se caiga el envio por la imagen: el desglose en texto ya
+         lleva todo lo que el cliente necesita para pagar. */
+      toast('La imagen no subi\u00f3 (' + (e.message || 'error') + '); va el detalle en texto');
+    }
+
+    const wa = 'https://wa.me/' + waPhone(invoiceState.client.phone) +
+               '?text=' + encodeURIComponent(mensajeFacturaWA(url));
+    const win = window.open(wa, '_blank');
+    if (win) {
+      toast('Chat de ' + (invoiceState.client.name || 'el cliente') + ' abierto \u2014 solo tocá enviar');
+    } else {
+      /* La pestaña viene despues de varios await, asi que el navegador la
+         puede bloquear. Un enlace real nunca se bloquea. */
+      const a = document.getElementById('inv-wa-link');
+      if (a) { a.href = wa; a.style.display = ''; }
+      toast('Tocá "Abrir chat": el mensaje ya va escrito');
+    }
+  } catch (e) {
+    toast('No se pudo enviar: ' + (e.message || 'error'));
+  } finally {
+    btn.textContent = label;
+    btn.disabled = false;
+  }
+}
+
 async function saveInvoiceData() {
   if (!invoiceState) return;
   syncInvoiceFromInputs();
@@ -6387,8 +6610,10 @@ async function saveInvoiceData() {
     }
     renderOrders();
     toast('Factura guardada — el total real quedó registrado');
+    return true;
   } catch (e) {
     toast('Error al guardar: ' + e.message);
+    return false;
   } finally {
     btn.disabled = false;
   }
@@ -6460,13 +6685,13 @@ function renderFeatElegidos() {
       foto +
       '<span style="font-size:0.74rem;color:#d4dde8;max-width:150px;overflow:hidden;' +
         'text-overflow:ellipsis;white-space:nowrap">' + nombre + '</span>' +
-      '<button type="button" onclick="moverFeat(' + i + ',-1)" title="Subir" ' +
+      '<button type="button" class="feat-act" onclick="moverFeat(' + i + ',-1)" title="Subir" ' +
         'style="background:none;border:0;color:' + (i === 0 ? '#3a4a58' : '#7a95aa') +
         ';cursor:pointer;font-size:0.9rem;padding:0 0.15rem">&#8593;</button>' +
-      '<button type="button" onclick="moverFeat(' + i + ',1)" title="Bajar" ' +
+      '<button type="button" class="feat-act" onclick="moverFeat(' + i + ',1)" title="Bajar" ' +
         'style="background:none;border:0;color:' + (i === featSeleccion.length - 1 ? '#3a4a58' : '#7a95aa') +
         ';cursor:pointer;font-size:0.9rem;padding:0 0.15rem">&#8595;</button>' +
-      '<button type="button" onclick="quitarFeat(' + i + ')" title="Quitar" ' +
+      '<button type="button" class="feat-act" onclick="quitarFeat(' + i + ')" title="Quitar" ' +
         'style="background:none;border:0;color:#ff9b8c;cursor:pointer;font-size:1rem;padding:0 0.15rem">&times;</button>' +
       '</div>';
   }).join('');

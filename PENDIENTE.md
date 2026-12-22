@@ -56,6 +56,49 @@ nadie, pero ensucian la lista de clientes y las cuentas del dashboard.
 
 ---
 
+## 4. Las facturas ahora viven en Cloudinary
+
+Desde dic-2026 el botón **"Enviar al cliente"** sube la imagen de la factura
+a Cloudinary y manda el **enlace** por WhatsApp. Es lo que permite que el
+chat del cliente se abra solo, sin buscar el contacto.
+
+Eso quiere decir que **cada factura queda en una dirección pública**. Es
+impredecible (Cloudinary le pone un id al azar, y no se manda el nombre del
+archivo justamente para que la dirección no lleve escrito el nombre del
+cliente), pero quien tenga el enlace la ve: nombre, teléfono, dirección y
+total.
+
+Dos cosas que conviene hacer, ninguna urgente:
+
+- **El paso 1 del `DEPLOY_CHECKLIST.md`**, que sigue sin hacerse: restringir
+  los dominios del preset de Cloudinary. Hoy cualquiera que lea el código
+  fuente puede subir imágenes a esa cuenta.
+- Si algún día molesta que las facturas queden ahí, el reemplazo es una
+  página propia que las lea de Firestore con un token por pedido. Es bastante
+  más trabajo y toca las reglas, por eso no se hizo ahora.
+
+---
+
+## 5. Premios sigue siendo una vista larga en el teléfono
+
+Al repasar el panel con el teléfono se midió todo y se arregló casi todo:
+el pie de los modales va pegado abajo, ningún botón baja de 40px y
+Configuración se pliega en un índice que cabe en una pantalla (lo vigila
+`herramientas/probar-el-panel-con-el-pulgar.js`).
+
+Quedó una cosa fuera, a propósito:
+
+- **La vista Premios mide 4482px**, unas 5,5 pantallas de teléfono. Es el
+  mismo problema que tenía Configuración, pero su HTML no está hecho de
+  `.config-panel`, así que el plegado de Configuración no le sirve tal
+  cual. No es urgente: Jesús entra ahí para cambiar las reglas de puntos o
+  agregar un premio, no todos los días.
+- **Los seis cuadritos de color del banner miden 26px** y se dejaron así:
+  no borran nada, se ven todos juntos y agrandarlos los parte en dos filas.
+  Están en la lista de perdonados de la prueba, a la vista.
+
+---
+
 ## Lo que NO está pendiente, aunque lo parezca
 
 **El cupón `BIENVENIDO` con `perUserLimit: 1` está BIEN así.** Un cupón de

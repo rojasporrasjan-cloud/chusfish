@@ -166,6 +166,19 @@ const server = http.createServer((req, res) => {
   } catch (e) {
     pathname = (req.url || '/').split('?')[0] || '/';
   }
+  /* Las funciones de Netlify no existen fuera de Netlify. Sin esto, cada
+     pagina que llama a meta-capi deja un 404 en la consola, y las pruebas
+     que vigilan "ni un error de JS" lo cuentan como fallo: cinco de la
+     bateria fallaban por esto desde que se agrego la CAPI. Se responde
+     204 (recibido, sin cuerpo), que es lo mismo que ve el navegador
+     cuando la funcion si corre. */
+  if (pathname.indexOf('/.netlify/functions/') === 0) {
+    req.resume();
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+
   const target = emulatorTarget(pathname);
   if (target) proxy(req, res, target);
   else serveStatic(req, res, pathname);

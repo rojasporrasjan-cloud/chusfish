@@ -23,11 +23,21 @@ Los `.ps1` se corren desde PowerShell; los `.js`, con `node archivo.js`.
 ```
 npm run emu     # en otra terminal, y dejarlo
 npm run dev     # en otra terminal, y dejarlo
-npm run probar  # las once, cada una con semilla nueva
+npm run probar  # las 26, cada una con semilla nueva
 ```
 
 Siembra antes de cada prueba y sale con código 1 si alguna falla, así que
 sirve tal cual antes de subir. Tarda unos 10 minutos.
+
+**Las funciones de Netlify no existen en local**, y eso hacía fallar cinco
+pruebas a la vez. Desde que se agregó la CAPI de Meta, cada página llama a
+`/.netlify/functions/meta-capi`; fuera de Netlify eso es un 404 en la
+consola, y las pruebas que vigilan *"ni un error de JS"* lo contaban como
+fallo — con todas sus comprobaciones de verdad en OK. Ahora `dev-server.js`
+responde `204` a cualquier `/.netlify/functions/`, que es lo mismo que ve el
+navegador cuando la función sí corre. Si vuelven a fallar cinco de golpe por
+"un error de JS", mirar primero si apareció otra ruta que solo existe en
+producción.
 
 **Ojo en un clon nuevo:** `package.json` está en `.gitignore` (esto es un
 sitio estático; el npm es solo herramienta local), así que los `npm run`
@@ -65,10 +75,13 @@ volvé a correrlo y ya.
 | `probar-cupon-huerfano.js` | Un cupon configurado que ya no existe se avisa |
 | `probar-canjes-whatsapp.js` | La factura desglosa y el canje trae mensaje |
 | `probar-editar-pedido.js` | Editar pedido y factura, con los puntos ajustandose |
+| `probar-envio-de-factura.js` | La factura sale de un toque al chat del cliente |
+| `probar-el-panel-con-el-pulgar.js` | Ningun boton del panel baja de 40px y el guardar nunca se esconde |
 | `probar-dashboard.js` | Las graficas dicen la verdad y se pueden leer sin raton |
 | `probar-avisos-pedido.js` | Cada paso del pedido avisa y el hero no miente |
 | `probar-devolucion-de-canjes.js` | Se pueden devolver canjes ya resueltos |
 | `probar-cancelar-pedido.js` | Cancelar un pedido lo deshace TODO |
+| `probar-carrera-del-token.js` | El registro aguanta la carrera de la sesion |
 | `probar-datos-en-perfil.js` | El pedido deja teléfono y dirección guardados |
 | `probar-formulario-pedido.js` | El pedido se llena sin scrollear media hora |
 | `probar-carrito-atras.js` | El carrito no se duplica y el gesto de atras no saca del sitio |
@@ -271,6 +284,94 @@ total y los puntos se vean sin scrollear, que la lista de zonas **se vea
 de verdad** (llegó a abrirse debajo de la barra, invisible), que el
 buscador aguante sin tildes, y que la zona y la fecha elegidas lleguen
 al pedido guardado.
+
+## probar-envio-de-factura.js — la factura de un toque
+
+```
+npm run seed && node herramientas/probar-envio-de-factura.js
+```
+
+El boton decia *"Enviar por WhatsApp"*, pero en el celular abria el menu de
+compartir del sistema: Jesus elegia WhatsApp y despues tenia que **buscar el
+contacto**, pedido por pedido. En la computadora ya abria el chat correcto;
+en el telefono, que es donde trabaja, no.
+
+**No era un descuido.** El Web Share API no deja decir a que chat va el
+archivo, y `wa.me` no acepta adjuntos. Con la factura como imagen adjunta
+**no hay forma** de saltarse el selector de contacto. Por eso lo que cambio
+es QUE se manda: la imagen se sube a Cloudinary y viaja como **enlace**,
+dentro de un mensaje ya escrito en el chat de ESE cliente. Jesus solo toca
+enviar.
+
+El boton hace las cuatro cosas en orden, y el orden **no se puede invertir**:
+guarda la factura (que es lo que aparta el consecutivo, confirma el pedido y
+acredita los puntos), sube la imagen, anota la direccion en
+`invoice.imageUrl`, y recien entonces abre WhatsApp. Si se abriera antes, el
+celular congela la pagina al saltar a `wa.me` y la escritura se muere a
+medias — el fallo que ya mordio tres veces aca (ver
+`probar-datos-en-perfil.js`).
+
+La prueba corre en un iPhone 12 simulado, que es donde estaba el problema, y
+no toca Cloudinary de verdad: responde una direccion de mentira. Vigila que
+el enlace lleve el telefono del cliente, que el mensaje traiga numero, lineas,
+total y la referencia de SINPE que promete el pie de la factura, que la
+escritura este HECHA antes de abrir el chat, que si Cloudinary falla el envio
+no se caiga, y que un pedido sin telefono no abra un chat inventado.
+
+**Sin telefono** queda el camino viejo: el menu de compartir, donde el
+contacto se elige a mano. Es el unico caso en que sirve.
+
+Tambien mide que el boton **se alcance sin scrollear**. El pie del modal
+quedaba debajo de la factura entera: a 664px de alto, el boton caia en el
+1181 — dos pantallas abajo. Ahora la barra va pegada al fondo, ocupa 105px
+(16% de la pantalla) y el boton mide 44px de alto, que es lo que pide un
+pulgar.
+
+## probar-el-panel-con-el-pulgar.js — el panel desde el telefono
+
+```
+npm run seed && node herramientas/probar-el-panel-con-el-pulgar.js
+```
+
+Arreglando el boton de enviar la factura salio que **el problema no era de
+ese boton**. El panel esta hecho con el mouse en la cabeza, y Jesus lo usa
+de pie, con el telefono en una mano. Medido a 375x812 antes de tocarlo:
+
+| Donde | Que medi | Por que importa |
+|---|---|---|
+| Modal de producto | `Guardar Producto` en el pixel **1074** de 812 | El cuadro scrollea por dentro: en un formulario largo el guardar se va al fondo |
+| Productos | Editar y Eliminar de **30px** | Apple pide 44, Android 48dp |
+| Categorias | Las flechas y la X de **25px** | La X borra la categoria |
+| Pedidos | Los seis botones de cada pedido, **28px** | Son los que mas toca, todos los dias |
+| Config / destacados | Las flechas y la X de **17px** | Lo mas chico del panel |
+| Pie del modal de producto | `Ctrl+S guardar - Esc cerrar` | Un atajo de teclado en un telefono, comiendose una linea del pie |
+| Configuracion | **5239px**, 6.5 pantallas | Para llegar al ultimo panel |
+
+Lo que se hizo, todo en CSS salvo el plegado:
+
+- **El pie pegado abajo en todos los modales**, no solo en la factura.
+  `position: sticky` sobre `.modal-box > .modal-footer`. `Guardar Producto`
+  paso del pixel 1074 al 700, y se ve siempre.
+- **Minimo 40px de alto** a los botones de accion en pantallas de hasta
+  760px, y 44 a los de guardar. En la compu quedan como estaban: ahi sobra
+  el mouse.
+- **El atajo de teclado se esconde** bajo 760px.
+- **Configuracion se pliega**: los ocho paneles cerrados son un indice que
+  cabe en una pantalla (574px de 664), se abre uno a la vez tocando el
+  titulo y se recuerda cual. `Guardar recetas` paso del pixel 5244 al 1173.
+  El `display:none` lleva `!important` porque varios hijos de los paneles
+  salen del JS con `style="display:flex"`, y un estilo en linea le gana a
+  la clase.
+
+Lo unico que se dejo chico a proposito son los **seis cuadritos de color**
+del banner (26px): no borran nada, se ven todos juntos y agrandarlos los
+parte en dos filas. La prueba los tiene en una lista de perdonados, a la
+vista, para que se note que es una decision y no un olvido.
+
+La prueba recorre las ocho vistas midiendo **todos** los botones visibles,
+los cuatro modales, y despues abre otra ventana de 1280px para comprobar
+que **en pantalla grande no cambio nada**: los ocho paneles abiertos, el
+atajo de vuelta y los botones con su tamaño de siempre.
 
 ## probar-textos.js — que no se prometa lo que ya no pasa
 
