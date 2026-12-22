@@ -20,3 +20,6 @@ qr_chusfish.png
 *-debug.log
 firebase-export-*/
 .firebase/
+
+# Local Netlify folder
+.netlify
