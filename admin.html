@@ -909,10 +909,10 @@
        OJO: este bloque va DESPUES de las reglas base a proposito — dentro
        del @media de mas arriba perdia contra el minmax(180px,1fr) de aca. */
     @media (max-width: 768px) {
-      .finance-grid { grid-template-columns: repeat(2,1fr) !important; gap: 0.55rem; margin-bottom: 1rem; }
-      .finance-card { padding: 0.75rem 0.8rem; }
+      .finance-grid { grid-template-columns: repeat(2,1fr) !important; gap: 0.45rem; margin-bottom: 0.8rem; }
+      .finance-card { padding: 0.5rem 0.7rem; }
       .finance-card-label { font-size: 0.54rem; letter-spacing: 0.11em; margin-bottom: 0.15rem; }
-      .finance-card-value { font-size: 1.15rem; }
+      .finance-card-val { font-size: 1.15rem; }
       .finance-card-sub { font-size: 0.6rem; line-height: 1.35; margin-top: 0.15rem; }
     }
 
@@ -1542,6 +1542,42 @@
         min-width: 40px; min-height: 40px;
         display: inline-flex; align-items: center; justify-content: center;
       }
+
+      /* ── LO QUE EL ACORDEON TAPABA ────────────────────────────────
+         El acordeon de Configuracion dejo 7 de los 8 paneles cerrados,
+         y la prueba del pulgar mide solo lo que se ve: estuvo vigilando
+         1 de 8 paneles sin que se notara. Al abrirlos a mano aparecio
+         esto. El peor: borrar una zona de entrega medía 26px.
+         En todos crece la zona que responde al dedo; el dibujo no
+         cambia. Y crece de forma MEDIBLE, para que la prueba lo vea. */
+      .zone-del-btn     { width: 40px; height: 40px; }
+      .zone-del-btn svg { width: 15px; height: 15px; }
+      .zone-add-btn     { min-height: 44px; }
+      #promo-add-ing, #recipe-add-ing { min-height: 40px; }
+      .tbl-filter       { min-height: 40px; }
+      .shopping-wa-btn  { min-height: 40px; }
+      input[type="color"] { min-height: 40px; }
+
+      /* El recuadro del dia sigue midiendo 26px (siete tienen que caber
+         en una fila); lo que mide 40 es la etiqueta que lo envuelve. */
+      .day-check { min-height: 40px; justify-content: center; }
+
+      /* Igual el interruptor: el riel se queda en 44x24, centrado dentro
+         de una etiqueta de 48x44 que es lo que recibe el toque. */
+      .toggle         { width: 48px; height: 44px; }
+      .toggle-slider  { inset: 10px 2px; }
+
+      /* El buscador llevaba flex:1, asi que se llevaba casi toda la fila y
+         empujaba "Cargar pedido" y "Exportar CSV" a UNA FILA CADA UNO: tres
+         filas donde caben dos. En el telefono el buscador toma su propia
+         fila y los dos botones se reparten la siguiente, a medias. */
+      .orders-search-wrap { flex: 1 0 100%; }
+      .export-btn {
+        flex: 1; justify-content: center;
+        padding: 0.45rem 0.6rem; font-size: 0.6rem; letter-spacing: 0.06em;
+      }
+      .export-btn svg { width: 12px; height: 12px; }
+      .orders-controls { margin-bottom: 0.55rem; }
     }
 
     /* Configuracion son 8 paneles: 5239px de alto, 6.5 pantallas de
@@ -1752,9 +1788,6 @@
         <!-- Resumen financiero -->
         <div class="finance-grid" id="finance-grid"></div>
 
-        <!-- Lista de compras -->
-        <div id="shopping-list-section"></div>
-
         <!-- Búsqueda + Export -->
         <div style="display:flex;gap:0.8rem;margin-bottom:0.8rem;flex-wrap:wrap;align-items:center">
           <div class="orders-search-wrap">
@@ -1784,6 +1817,12 @@
           <button class="orders-filter-btn" data-filter="cancelado" style="margin-left:auto">Cancelados</button>
         </div>
         <div id="orders-list"></div>
+
+        <!-- La lista de compras va DEBAJO de los pedidos a proposito.
+             Arriba se comia 96px de una pantalla de 812, y Jesus abre esta
+             vista porque ENTRO UN PEDIDO, no porque vaya a comprar: los
+             botones del primer pedido le quedaban fuera de pantalla. -->
+        <div id="shopping-list-section"></div>
       </div>
 
       <!-- ── DASHBOARD ─────────────────────── -->

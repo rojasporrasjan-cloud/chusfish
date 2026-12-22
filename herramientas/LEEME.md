@@ -76,7 +76,7 @@ volvé a correrlo y ya.
 | `probar-canjes-whatsapp.js` | La factura desglosa y el canje trae mensaje |
 | `probar-editar-pedido.js` | Editar pedido y factura, con los puntos ajustandose |
 | `probar-envio-de-factura.js` | La factura sale de un toque al chat del cliente |
-| `probar-el-panel-con-el-pulgar.js` | Ningun boton del panel baja de 40px y el guardar nunca se esconde |
+| `probar-el-panel-con-el-pulgar.js` | Nada de lo que se toca baja de 40px y el guardar nunca se esconde |
 | `probar-dashboard.js` | Las graficas dicen la verdad y se pueden leer sin raton |
 | `probar-avisos-pedido.js` | Cada paso del pedido avisa y el hero no miente |
 | `probar-devolucion-de-canjes.js` | Se pueden devolver canjes ya resueltos |
@@ -356,6 +356,82 @@ Lo que se hizo, todo en CSS salvo el plegado:
   760px, y 44 a los de guardar. En la compu quedan como estaban: ahi sobra
   el mouse.
 - **El atajo de teclado se esconde** bajo 760px.
+
+### La pantalla que Jesus abre veinte veces al dia
+
+Lo anterior eran medidas de botones. Esto es otra cosa: **cuanto hay que
+bajar para atender el pedido que acaba de entrar.** Medido a 390x664 (un
+iPhone 12 con la barra del navegador):
+
+| | |
+|---|---|
+| La tarjeta del primer pedido empezaba en | **el pixel 598** |
+| Sus cinco botones | **todos fuera de pantalla** |
+| Chatarra por encima | 518px de resumen, lista de compras, buscador y filtros |
+
+Tres arreglos, ninguno quita nada:
+
+1. **La lista de compras se fue debajo de los pedidos** (96px). No es
+   "entro un pedido", es "voy a comprar": no pinta nada por encima de los
+   pedidos. Se rellena por `id`, asi que moverla no toco una linea de JS.
+2. **El buscador llevaba `flex:1`** y se comia casi toda su fila, asi que
+   "Cargar pedido" y "Exportar CSV" caian a una fila cada uno: tres filas
+   donde caben dos (57px). En el telefono el buscador toma su propia fila
+   y los dos botones se reparten la siguiente.
+3. **`.finance-card-value` no existe.** La regla que achicaba los numeros
+   grandes del resumen en el telefono apuntaba a una clase mal escrita, y
+   por eso nunca se aplico — el HTML usa `.finance-card-val`, en los ocho
+   sitios (14px).
+
+Resultado: la tarjeta empieza en el pixel **417** en vez de 598.
+
+Las dos pantallas que existen de verdad, y las dos se comprueban:
+
+| Donde | Alto util | Confirmar y Factura |
+|---|---|---|
+| Navegador, con su barra | 664px | asoman; un dedo de scroll |
+| **Instalado como app** | 844px | **se ven enteros** |
+
+Instalado es como lo usa Jesus — la guia del propio panel le dice que lo
+deje abierto para que suenen los avisos de pedido nuevo.
+
+### La trampa que se comio esta prueba
+
+El plegado de Configuracion y esta prueba se escribieron el mismo dia, y el
+plegado la dejo ciega sin que se notara: la prueba mide **lo que se ve**, y
+con siete de los ocho paneles cerrados estuvo vigilando **1 de 8** —
+diciendolo como si fueran los ocho. Detras quedaron escondidos:
+
+| Control | Medida | |
+|---|---|---|
+| `.zone-del-btn` "Eliminar zona" | 26x26px | el peor: borra una zona de entrega |
+| `.day-check` Dom..Sab | 74x26px | |
+| `.toggle` | 44x24px | los interruptores de promos y cupones |
+| `#recipe-add-ing`, `#promo-add-ing` | 30px | |
+| `.zone-add-btn` | 36px | |
+| `input[type=color]` | 38x32px | |
+
+Fuera de Configuracion salieron dos mas, por la otra mitad del problema: la
+prueba solo miraba `button` y `a.order-act-btn`, asi que los `select` y los
+`label` que envuelven un control nunca se midieron — `.shopping-wa-btn`
+(32px) y `.tbl-filter` (37px).
+
+Las dos cosas estan arregladas **en la prueba**, que es donde importa:
+
+1. Abre los `.config-panel.plegado` antes de medir, y los vuelve a cerrar.
+2. Mide `button`, `select`, `input[type=color]`, `[role=button]`, los
+   enlaces de accion y los `label` que envuelven un control. Un `label`
+   que es solo el rotulo de un campo no se toca y no cuenta.
+
+Y en el CSS la zona que recibe el dedo crece sin cambiar el dibujo: el
+recuadro del dia se queda en 26px de alto dentro de una etiqueta de 40, y
+el riel del interruptor en 44x24 dentro de una de 48x44. Crece de forma
+**medible** —no con un `::after` invisible— justamente para que la prueba
+lo pueda ver.
+
+> Si algun dia le agregas un plegado, una pestaña o un "ver mas" a una
+> vista que esta prueba mide, abrilo aca tambien. Si no, la prueba sigue
+> en verde midiendo cada vez menos.
 - **Configuracion se pliega**: los ocho paneles cerrados son un indice que
   cabe en una pantalla (574px de 664), se abre uno a la vez tocando el
   titulo y se recuerda cual. `Guardar recetas` paso del pixel 5244 al 1173.

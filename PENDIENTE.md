@@ -97,6 +97,29 @@ Quedó una cosa fuera, a propósito:
   no borran nada, se ven todos juntos y agrandarlos los parte en dos filas.
   Están en la lista de perdonados de la prueba, a la vista.
 
+## 6. Dos imagenes de prueba en Cloudinary
+
+Probando la subida real de facturas (22-dic-2026) quedaron dos imagenes
+sueltas en la raiz del Cloudinary de Jesus:
+
+| public_id | que es |
+|---|---|
+| `rd0c9veacotfgf6xyzjg` | un PNG azul que dice "PRUEBA DE SUBIDA" |
+| `cwpbe3yhw0esb2hyblqw` | la factura 000001 de Carlos Jimenez, del emulador |
+
+No las puedo borrar yo: el preset es **unsigned**, que sirve para subir
+pero no para borrar — eso pide la `api_secret`, que no esta en el proyecto
+(y esta bien que no este). Se borran en dos clics desde
+console.cloudinary.com > Media Library.
+
+Tampoco estorban: no las enlaza ninguna pagina y pesan 50 KB entre las dos.
+
+> De paso quedo comprobado lo que dice el punto de Cloudinary mas arriba:
+> la subida salio **desde `localhost`**, o sea que el preset sigue
+> aceptando subidas desde cualquier sitio.
+
+---
+
 ---
 
 ## Lo que NO está pendiente, aunque lo parezca
