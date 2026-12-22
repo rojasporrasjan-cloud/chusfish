@@ -396,11 +396,57 @@
     return profileJobs[user.uid];
   }
 
+  /* ═══ LA CARRERA DEL TOKEN ═══════════════════════════════════
+     Entre que createUserWithEmailAndPassword() resuelve y que el cliente
+     de FIRESTORE se entera de la sesion nueva pasa un instante. Si la
+     escritura sale en ese hueco, Firestore la ve SIN sesion:
+     request.auth es null, isOwner(uid) da false, y el alta se cae con
+     permission-denied.
+
+     Paso en produccion en oct-2026 y costo registros de clientes. No se
+     reproduce en el emulador —ahi todo es local e instantaneo— y por eso
+     aparecia y desaparecia sin que nadie cambiara nada.
+
+     Dos defensas, porque una sola no basta:
+       · getIdToken() antes de escribir: espera a que el token exista.
+       · y aun asi se REINTENTA si sale permission-denied, porque tener
+         el token no garantiza que Firestore ya lo haya recogido.
+
+     Solo se reintenta permission-denied. Un error de red o de reglas de
+     verdad tiene que fallar rapido y verse, no quedar escondido detras
+     de tres intentos. */
+  var ESPERAS = [350, 900, 1800];
+
+  async function conReintentoDeSesion(user, hacer, queEs) {
+    for (var i = 0; i <= ESPERAS.length; i++) {
+      try {
+        return await hacer();
+      } catch (e) {
+        var esLaCarrera = e && (e.code === 'permission-denied' ||
+                                e.code === 'firestore/permission-denied');
+        if (!esLaCarrera || i === ESPERAS.length) throw e;
+        console.warn('[CF] ' + queEs + ' sin sesion todavia; reintento ' +
+                     (i + 1) + ' de ' + ESPERAS.length);
+        await new Promise(function (r) { setTimeout(r, ESPERAS[i]); });
+        /* true = forzar refresco: si el token iba a medias, esto lo
+           rehace y de paso espera a que la sesion este asentada. */
+        try { await user.getIdToken(true); } catch (e2) {}
+      }
+    }
+  }
+
   async function doEnsureProfile(user, extra) {
     var ref = db.collection('users').doc(user.uid);
-    var snap = await ref.get();
+
+    /* Antes de tocar Firestore, que el token exista de verdad. */
+    try { await user.getIdToken(); } catch (e) {}
+
+    var snap = await conReintentoDeSesion(user, function () { return ref.get(); },
+                                          'leer el perfil');
     if (!snap.exists) {
-      await ref.set(newProfileDoc(user, extra));
+      await conReintentoDeSesion(user, function () {
+        return ref.set(newProfileDoc(user, extra));
+      }, 'crear el perfil');
       return;
     }
     // Cuenta ya existente: completar huecos sin pisar lo que el cliente puso.
@@ -413,7 +459,10 @@
     if (extra && extra.address && !d.address) patch.address = extra.address;
     // OJO: nunca meter createdAt/points/tier acá — firestore.rules lo rechaza
     // (touchesProtectedUserFields) y el update entero falla.
-    if (Object.keys(patch).length) await ref.update(patch);
+    if (Object.keys(patch).length) {
+      await conReintentoDeSesion(user, function () { return ref.update(patch); },
+                                 'completar el perfil');
+    }
   }
 
   /* Las zonas del registro salen de la configuracion, las mismas que usa
